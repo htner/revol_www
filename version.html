@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revol語音產品開發路線圖 - 版本發布計劃</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --card-bg: #ffffff;
+            --timeline-color: #dee2e6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            position: relative;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            background: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--gray);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+        
+        /* Timeline center line */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--timeline-color);
+            left: 50%;
+            margin-left: -2px;
+            border-radius: 2px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 60px;
+            display: flex;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            justify-content: flex-end;
+            padding-right: 50px;
+        }
+        
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-left: 50px;
+        }
+        
+        .timeline-content {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 30px;
+            width: calc(50% - 80px);
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+        }
+        
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary);
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content::before {
+            left: auto;
+            right: 0;
+        }
+        
+        .version-badge {
+            position: absolute;
+            top: 20px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+        
+        .timeline-item:nth-child(odd) .version-badge {
+            left: calc(50% - 40px);
+            background: var(--primary);
+        }
+        
+        .timeline-item:nth-child(even) .version-badge {
+            right: calc(50% - 40px);
+            background: var(--secondary);
+        }
+        
+        .timeline-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .version-title {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .version-date {
+            color: var(--gray);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .version-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .status-planned {
+            background: rgba(108, 117, 125, 0.15);
+            color: var(--gray);
+        }
+        
+        .status-development {
+            background: rgba(76, 201, 240, 0.15);
+            color: #0d6efd;
+        }
+        
+        .status-testing {
+            background: rgba(247, 37, 133, 0.15);
+            color: #dc3545;
+        }
+        
+        .status-released {
+            background: rgba(67, 97, 238, 0.15);
+            color: var(--primary);
+        }
+        
+        .features-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        .features-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            border-bottom: 1px dashed rgba(0,0,0,0.05);
+        }
+        
+        .features-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .features-list li::before {
+            content: '\f00c';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 10px;
+            color: var(--primary);
+        }
+        
+        .progress-container {
+            margin-top: 25px;
+            background: rgba(0,0,0,0.03);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-value {
+            height: 100%;
+            border-radius: 5px;
+        }
+        
+        .progress-development {
+            background: linear-gradient(to right, #4cc9f0, #4895ef);
+            width: 65%;
+        }
+        
+        .progress-testing {
+            background: linear-gradient(to right, #f72585, #b5179e);
+            width: 45%;
+        }
+        
+        .progress-released {
+            background: linear-gradient(to right, #4361ee, #3a0ca3);
+            width: 100%;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            margin-top: 40px;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                justify-content: flex-start !important;
+                padding-left: 80px !important;
+                padding-right: 20px !important;
+            }
+            
+            .timeline-content {
+                width: 100%;
+            }
+            
+            .version-badge {
+                left: 0 !important;
+                right: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-road"></i> Revol語音產品開發路線圖</h1>
+            <p class="subtitle">清晰展示軟體版本計劃、功能迭代和發布時間，讓您了解 Revol 語音產品發展方向</p>
+        </header>
+        
+        <div class="controls">
+            <button class="filter-btn active" data-filter="all">全部版本</button>
+            <button class="filter-btn" data-filter="released">已發布</button>
+            <button class="filter-btn" data-filter="development">開發中</button>
+            <button class="filter-btn" data-filter="planned">計劃中</button>
+            <button class="filter-btn" data-filter="testing">測試中</button>
+        </div>
+        
+        <div class="timeline">
+            <!-- Version 3.0 -->
+            <div class="timeline-item">
+                <div class="version-badge">
+                    v3.0.0
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <h2 class="version-title">行動版</h2>
+                        <div class="version-date">
+                            <i class="far fa-calendar-alt"></i> 計劃發布日期: 2026年1月15日
+                        </div>
+                        <div class="version-status status-planned">
+                            <i class="fas fa-tasks"></i> 計劃中
+                        </div>
+                    </div>
+                    
+                    <ul class="features-list">
+                        <li>帳號功能</li>
+                        <li>IM功能</li>
+                    </ul>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>開發進度</span>
+                            <span>0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-value" style="width: 0%; background: var(--gray);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Version 2.5 -->
+            <div class="timeline-item">
+                <div class="version-badge">
+                    v2.5.0
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <h2 class="version-title">IM功能，房間功能完善</h2>
+                        <div class="version-date">
+                            <i class="far fa-calendar-alt"></i> 計劃發布日期: 2025年9月15日
+                        </div>
+                        <div class="version-status status-development">
+                            <i class="fas fa-laptop-code"></i> 開發中
+                        </div>
+                    </div>
+                    
+                    <ul class="features-list">
+                        <li>房間權限功能，會員，管理員功能</li>
+                        <li>IM功能, 會員群聊功能</li>                 
+                        <li>房間公告功能</li>
+                        <li>推薦功能</li>
+                    </ul>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>開發進度</span>
+                            <span>5%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-value progress-development"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Version 2.2 -->
+            <div class="timeline-item">
+                <div class="version-badge">
+                    v2.3.0
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <h2 class="version-title">公版, 穩定性</h2>
+                        <div class="version-date">
+                            <i class="far fa-calendar-alt"></i> 計劃發布日期: 2025年8月15日
+                        </div>
+                        <div class="version-status status-testing">
+                            <i class="fas fa-vial"></i> 測試中
+                        </div>
+                    </div>
+                    
+                    <ul class="features-list">
+                        <li>語音群文字聊天，暱稱管理</li>
+                        <li>子頻道管理，語音房管理</li>
+                        <li>多種發言模式</li>
+                        <li>權限管理系統改進</li>
+                        <li>伺服器漏洞修復和性能優化，穩定性提升</li>
+                    </ul>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>測試進度</span>
+                            <span>0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-value progress-testing"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Version 2.0 -->
+            <div class="timeline-item">
+                <div class="version-badge">
+                    v2.0.0
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <h2 class="version-title">語音房功能</h2>
+                        <div class="version-date">
+                            <i class="far fa-calendar-alt"></i> 發布日期: 2025年5月18日
+                        </div>
+                        <div class="version-status status-released">
+                            <i class="fas fa-check-circle"></i> 已發布
+                        </div>
+                    </div>
+                    
+                    <ul class="features-list">
+                        <li>伺服器優化, 支援多節點部署，正式支援公網接入</li>
+                        <li>用戶管理功能, 支援用戶暱稱修改，密碼安全加強</li>
+                        <li>完善導航，推薦功能</li>
+                        <li>語音房權限管理功能</li>
+                    </ul>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>版本狀態</span>
+                            <span>100% 已發布</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-value progress-released"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Version 1.5 -->
+            <div class="timeline-item">
+                <div class="version-badge">
+                    v1.5.2
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <h2 class="version-title">基本功能</h2>
+                        <div class="version-date">
+                            <i class="far fa-calendar-alt"></i> 發布日期: 2025年2月10日
+                        </div>
+                        <div class="version-status status-released">
+                            <i class="fas fa-check-circle"></i> 已發布
+                        </div>
+                    </div>
+                    
+                    <ul class="features-list">
+                        <li>完成帳號系統, 支援用戶註冊、登錄、退出</li>
+                        <li>集成WebRtc採集, 編碼，通信功能</li>
+                        <li>支援語音房核心功能</li>
+                        <li>完成安裝，下載功能</li>
+                    </ul>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>版本狀態</span>
+                            <span>100% 已發布</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-value progress-released"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2025 Revol語音產品開發團隊 | 版本計劃可能會根據實際情況調整 | 最後更新: 2025年7月30日</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 過濾功能實現
+        document.querySelectorAll('.filter-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // 更新按鈕狀態
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                const items = document.querySelectorAll('.timeline-item');
+                
+                items.forEach(item => {
+                    const statusElement = item.querySelector('.version-status');
+                    const statusClass = statusElement.className;
+                    
+                    if (filter === 'all') {
+                        item.style.display = 'flex';
+                    } else if (filter === 'released' && statusClass.includes('released')) {
+                        item.style.display = 'flex';
+                    } else if (filter === 'development' && statusClass.includes('development')) {
+                        item.style.display = 'flex';
+                    } else if (filter === 'planned' && statusClass.includes('planned')) {
+                        item.style.display = 'flex';
+                    } else if (filter === 'testing' && statusClass.includes('testing')) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // 添加簡單的動畫效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            timelineItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateY(20px)';
+                    item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 150);
+            });
+        });
+    </script>
+</body>
+</html>
