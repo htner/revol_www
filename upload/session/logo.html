@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>头像上传系统 | 个性化设置</title>
+    <!-- 引入外部库 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-light: #8a85ff;
+            --secondary: #ff6b8b;
+            --success: #4caf50;
+            --background: linear-gradient(135deg, #f8f9ff 0%, #e3eeff 100%);
+            --card-bg: #ffffff;
+            --text: #333;
+            --light-text: #777;
+            --border: #e0e0e0;
+            --shadow: rgba(108, 99, 255, 0.2);
+        }
+        
+        body {
+            background: var(--background);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header p {
+            color: var(--light-text);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px var(--shadow);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            border: none;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            align-items: center;
+            border-bottom: none;
+        }
+        
+        .card-header i {
+            font-size: 28px;
+            margin-right: 15px;
+        }
+        
+        .card-header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .card-body {
+            padding: 40px;
+        }
+        
+        .upload-area {
+            border: 3px dashed var(--border);
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #fafbff;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: rgba(108, 99, 255, 0.05);
+        }
+        
+        .upload-area.active {
+            background-color: rgba(108, 99, 255, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .upload-icon {
+            font-size: 70px;
+            color: var(--primary);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .upload-area:hover .upload-icon {
+            transform: translateY(-5px);
+        }
+        
+        .upload-text h3 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .upload-text p {
+            color: var(--light-text);
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+        
+        .btn-custom {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 7px 20px var(--shadow);
+        }
+        
+        .btn-custom i {
+            margin-right: 10px;
+        }
+        
+        .btn-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px var(--shadow);
+        }
+        
+        .btn-custom:active {
+            transform: translateY(2px);
+        }
+        
+        .btn-secondary-custom {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .cropper-container2 {
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            display: none;
+            background: #f8f9fa;
+        }
+        
+        #cropArea {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+        
+        .preview-container {
+            text-align: center;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f9faff 0%, #f0f4ff 100%);
+            border-radius: 15px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+        }
+        
+        .preview-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        #preview, #before{
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid white;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: none;
+            margin: 0 auto;
+        }
+        
+        .preview-placeholder {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light-text);
+            font-size: 16px;
+            border: 6px solid white;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 25px auto;
+            display: none;
+        }
+        
+        .progress-bar-custom {
+            height: 12px;
+            border-radius: 10px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .progress-custom {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+        
+        .success-message {
+            background-color: rgba(76, 175, 80, 0.15);
+            color: var(--success);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1.2rem;
+            display: none;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border: 2px dashed var(--success);
+        }
+        
+        .success-message i {
+            margin-right: 15px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        
+        .info-card {
+            background: linear-gradient(135deg, #f0f4ff, #e6eeff);
+            border-radius: 15px;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-card h4 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+        
+        .info-card p {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1.2rem;
+            word-break: break-all;
+            margin: 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .instructions {
+            background-color: #f9f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            font-size: 1rem;
+            color: var(--light-text);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .instructions ul {
+            padding-left: 25px;
+            margin-top: 15px;
+            margin-bottom: 0;
+        }
+        
+        .instructions li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .feature-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--secondary), #ff8e9e);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(255,107,139,0.3);
+            z-index: 10;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(108, 99, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-weight: 500;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .card-header {
+                padding: 20px;
+            }
+            
+            .card-body {
+                padding: 25px;
+            }
+            
+            .upload-icon {
+                font-size: 50px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-custom {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .cropper-container2 {
+                height: 300px;
+            }
+            
+            .preview-placeholder, #preview, #before {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>个性化头像上传系统</h1>
+            <p>上传、裁剪并创建属于您的专属头像，展示独特个性</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-circle"></i>
+                <h2>头像上传中心</h2>
+                <div class="feature-badge">高级版</div>
+            </div>
+            
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="upload-area" id="uploadArea">
+                            <div class="loading-overlay" id="loadingOverlay">
+                                <div class="spinner"></div>
+                            </div>
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <div class="upload-text">
+                                <h3>上传您的照片</h3>
+                                <p>支持 JPG, PNG 或 GIF 格式，文件大小不超过 5MB</p>
+                                <button class="btn btn-custom" id="browseBtn">
+                                    <i class="fas fa-folder-open"></i>选择文件
+                                </button>
+                                <div class="error-message" id="fileError"></div>
+                            </div>
+                            <input type="file" id="avatarInput" accept="image/*" class="d-none">
+                        </div>
+                        
+                        <div class="cropper-container2" id="cropperContainer">
+                            <img id="cropArea" src="#" alt="预览">
+                        </div>
+                        
+                        <div class="instructions">
+                            <p><strong>使用指南：</strong></p>
+                            <ul>
+                                <li>点击"选择文件"按钮或拖放图片到上传区域</li>
+                                <li>使用裁剪工具选择您想要的头像区域</li>
+                                <li>调整裁剪框位置和大小，确保最佳效果</li>
+                                <li>点击"上传头像"按钮完成操作</li>
+                                <li>系统会自动压缩图片并保存为合适尺寸</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="controls">
+                            <button class="btn btn-custom" id="uploadBtn" disabled>
+                                <i class="fas fa-upload"></i>上传头像
+                            </button>
+                            <button class="btn btn-custom btn-secondary-custom" id="resetBtn">
+                                <i class="fas fa-redo"></i>重新选择
+                            </button>
+                        </div>
+                        
+                        <div class="progress-container" id="progressContainer">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>上传进度</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress-bar-custom bg-light">
+                                <div class="progress-custom" id="progressBar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-container">
+                            <div class="success-message" id="successMessage">
+                                <i class="fas fa-check-circle"></i>
+                                <span>头像上传成功！您的新头像已保存</span>
+                            </div>
+                            <div id="result" class="text-danger fw-bold"></div>
+                        </div>
+                        
+                        <div class="user-info">
+                            <div class="info-card">
+                                <h4>用户ID</h4>
+                                <p id="userIdDisplay">U-20230807</p>
+                            </div>
+                            <div class="info-card">
+                                <h4>工会ID</h4>
+                                <p id="sessionIdDisplay">SID-ABC123XYZ</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-5">
+                        <div class="preview-container">
+                            <div class="preview-title">头像预览</div>
+                            <div class="preview-placeholder" id="placeholder">
+                                <div>上传后预览将显示在这里</div>
+                            </div>
+                            <img id="preview" src="#" alt="上传结果">
+                        </div>
+                        
+                        <div class="preview-container mt-4">
+                            <div class="preview-title">当前头像</div>
+                            <img id="before" src="#">
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5 text-muted">
+            <p>© 2023 头像上传系统 | 安全可靠的头像管理平台</p>
+        </div>
+    </div>
+
+    <!-- 引入外部JS库 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.7/js/bootstrap.min.js"></script>
+    <!-- 修复：使用可靠的Cropper.js CDN链接 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.11.0/axios.min.js"></script>
+    
+    <script>
+        // 确保DOM完全加载后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM元素
+            const elements = {
+                avatarInput: document.getElementById('avatarInput'),
+                uploadArea: document.getElementById('uploadArea'),
+                browseBtn: document.getElementById('browseBtn'),
+                cropperContainer: document.getElementById('cropperContainer'),
+                cropArea: document.getElementById('cropArea'),
+                uploadBtn: document.getElementById('uploadBtn'),
+                resetBtn: document.getElementById('resetBtn'),
+                preview: document.getElementById('preview'),
+                before: document.getElementById('before'),
+                placeholder: document.getElementById('placeholder'),
+                resultDiv: document.getElementById('result'),
+                progressContainer: document.getElementById('progressContainer'),
+                progressBar: document.getElementById('progressBar'),
+                progressPercent: document.getElementById('progressPercent'),
+                successMessage: document.getElementById('successMessage'),
+                userIdDisplay: document.getElementById('userIdDisplay'),
+                sessionIdDisplay: document.getElementById('sessionIdDisplay'),
+                loadingOverlay: document.getElementById('loadingOverlay'),
+                fileError: document.getElementById('fileError')
+            };
+            
+            // 用户信息
+            const userInfo = {
+                token: "tk_xyz123456789",
+                userId: "U-20230807",
+                sessionId: "SID-ABC123XYZ"
+            };
+
+		const urlParams = new URLSearchParams(window.location.search);
+		  // 检查并更新每个参数（如果URL中存在）
+		if (urlParams.has('authorization')) {
+			userInfo.token = urlParams.get('authorization');
+		}
+		if (urlParams.has('uid')) {
+			userInfo.userId = urlParams.get('uid');
+		}
+		if (urlParams.has('sid')) {
+			userInfo.sessionId = urlParams.get('sid');
+		}
+            
+            elements.before.src = "https://www.revolcall.com/web/fetch/session/logo?sid=" + userInfo.sessionId;
+                elements.before.style.display = 'block';
+            // 显示用户信息
+            elements.userIdDisplay.textContent = userInfo.userId;
+            elements.sessionIdDisplay.textContent = userInfo.sessionId;
+            
+            // 初始化变量
+            let cropper = null;
+            let originalFileType = '';
+            
+            // 点击上传区域触发文件选择
+            elements.uploadArea.addEventListener('click', function() {
+                elements.avatarInput.click();
+            });
+            
+            // 点击浏览按钮触发文件选择
+            elements.browseBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                elements.avatarInput.click();
+            });
+            
+            // 拖放功能
+            elements.uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('active');
+            });
+            
+            elements.uploadArea.addEventListener('dragleave', function() {
+                this.classList.remove('active');
+            });
+            
+            elements.uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('active');
+                
+                if (e.dataTransfer.files.length) {
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+
+            // 图片加载处理
+            elements.avatarInput.addEventListener('change', function(e) {
+                if (this.files && this.files[0]) {
+                    handleFileSelect(this.files[0]);
+                }
+            });
+            
+            function handleFileSelect(file) {
+                // 隐藏错误消息
+                elements.fileError.style.display = 'none';
+                elements.fileError.textContent = '';
+                
+                // 检查文件类型
+                if (!file.type.match('image.*')) {
+                    showError("请选择图片文件 (JPG, PNG, GIF)");
+                    return;
+                }
+                
+                // 检查文件大小 (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showError("文件太大，请选择小于5MB的图片");
+                    return;
+                }
+                
+                // 保存原始文件类型
+                originalFileType = file.type;
+                
+                // 显示加载状态
+                elements.loadingOverlay.style.display = 'flex';
+                
+                //const reader = new FileReader();
+                 elements.cropArea.src = window.URL.createObjectURL(file);
+                
+                //reader.onload = function(event) {
+                elements.cropArea.onload = function() {
+                    // 销毁现有的Cropper实例
+                    if (cropper) {
+                        cropper.destroy();
+                    }
+                    
+                    // 设置图片源
+                    
+                    // 显示裁剪区域
+                    elements.cropperContainer.style.display = 'block';
+                    elements.uploadArea.style.display = 'none';
+                    
+                    // 检查Cropper库是否已加载
+                    if (typeof Cropper === 'undefined') {
+                        showError("裁剪功能加载失败，请刷新页面重试");
+                        console.error("Cropper库未加载");
+                        elements.loadingOverlay.style.display = 'none';
+                        return;
+                    }
+                    
+                    // 初始化Cropper
+                    cropper = new Cropper(elements.cropArea, {
+                        aspectRatio: 1,
+                        viewMode: 2,
+                        autoCropArea: 0.8,
+                        guides: true,
+                        background: false,
+                        movable: true,
+                        rotatable: false,
+                        scalable: false,
+                        zoomable: true,
+                        cropBoxResizable: true,
+                        ready: function() {
+                            elements.uploadBtn.disabled = false;
+                            elements.loadingOverlay.style.display = 'none';
+                        }
+                    });
+		    cropper.setCropBoxData({width:60, height:60});
+                };
+                
+                //reader.onerror = function() {
+                //    showError("图片加载失败，请重试");
+                //    elements.loadingOverlay.style.display = 'none';
+                //};
+                
+                //reader.readAsDataURL(file);
+            }
+
+            // 重置按钮
+            elements.resetBtn.addEventListener('click', function() {
+                resetUploader();
+            });
+
+            // 上传处理
+            elements.uploadBtn.addEventListener('click', async () => {
+                if (!cropper) return;
+                
+                // 显示进度条
+                elements.progressContainer.style.display = 'block';
+                updateProgress(30);
+                
+                // 获取裁剪后的图片数据
+                const canvas = cropper.getCroppedCanvas({
+                    width: 300,
+                    height: 300,
+                    fillColor: '#fff',
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high'
+                });
+                
+                // 根据原始文件类型决定输出格式
+                let mimeType = 'image/jpeg';
+                let quality = 0.85;
+                
+                if (originalFileType === 'image/png') {
+                    mimeType = 'image/png';
+                    quality = 0.9;
+                } else if (originalFileType === 'image/gif') {
+                    mimeType = 'image/gif';
+                    quality = 1.0;
+                }
+                
+                // 显示预览
+                elements.preview.src = canvas.toDataURL(mimeType, quality);
+                elements.preview.style.display = 'block';
+                elements.placeholder.style.display = 'none';
+                
+                // 转换为Blob
+                canvas.toBlob(blob => {
+                     uploadAvatar(blob);
+                    
+                }, mimeType, quality);
+            });
+            
+            // 更新进度条
+            function updateProgress(percent) {
+                elements.progressBar.style.width = percent + '%';
+                elements.progressPercent.textContent = percent + '%';
+            }
+            
+            // 显示结果消息
+            function showResult(message, type) {
+                elements.resultDiv.textContent = message;
+                elements.resultDiv.className = type === "error" ? "text-danger fw-bold" : "text-success fw-bold";
+                elements.resultDiv.style.display = "block";
+                
+                if (type === "error") {
+                    elements.successMessage.style.display = "none";
+                }
+            }
+            
+            // 显示错误消息
+            function showError(message) {
+                elements.fileError.textContent = message;
+                elements.fileError.style.display = 'block';
+                elements.resultDiv.textContent = message;
+                elements.resultDiv.className = "text-danger fw-bold";
+                elements.resultDiv.style.display = "block";
+                elements.successMessage.style.display = "none";
+            }
+            
+            // 重置上传器
+            function resetUploader() {
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+                
+                elements.avatarInput.value = '';
+                elements.cropperContainer.style.display = 'none';
+                elements.uploadArea.style.display = 'block';
+                elements.uploadBtn.disabled = true;
+                elements.preview.style.display = 'none';
+                elements.placeholder.style.display = 'flex';
+                elements.successMessage.style.display = 'none';
+                elements.resultDiv.textContent = '';
+                elements.resultDiv.style.display = 'none';
+                elements.progressContainer.style.display = 'none';
+                elements.fileError.style.display = 'none';
+                elements.fileError.textContent = '';
+                originalFileType = '';
+            }
+            
+            // 模拟后端API调用
+            function uploadAvatar(blob) {
+                const formData = new FormData();
+                formData.append('logo', blob, 'logo.jpg');
+                
+                // 添加用户参数
+                const params = new URLSearchParams();
+                params.append('authorization', userInfo.token);
+                params.append('uid', userInfo.userId);
+                params.append('sid', userInfo.sessionId);
+                
+                axios.post('https://www.revolcall.com/web/upload/session/logo?' + params.toString(), formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    },
+                    onUploadProgress: function(progressEvent) {
+                        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                        updateProgress(percentCompleted);
+                    }
+                })
+                .then(response => {
+                    if (response.data.success) {
+                        elements.successMessage.style.display = 'block';
+                        elements.preview.src = response.data.url;
+                        showResult("头像上传成功！", "success");
+                    } else {
+                        showResult("上传失败: " + response.data.error, "error");
+                    }
+                })
+                .catch(error => {
+                    showResult("请求错误: " + error.message, "error");
+                })
+                .finally(() => {
+                    setTimeout(() => {
+                        elements.progressContainer.style.display = 'none';
+                    }, 500);
+                });
+            }
+            
+            // 测试图片加载功能
+            function testImageLoad() {
+                // 创建一个测试图片URL
+                elements.cropArea.src = "https://www.revolcall.com/release/car.jpeg";
+                //const testImage = new Image();
+                //testImage.src = "https://www.revolcall.com/release/car.jpeg";
+                
+                elements.cropArea.onload = function() {
+                    // 销毁现有的Cropper实例
+                    if (cropper) {
+                        cropper.destroy();
+                    }
+		    // 检查Cropper库是否已加载
+                    if (typeof Cropper === 'undefined') {
+                        showError("裁剪功能加载失败，请刷新页面重试");
+                        console.error("Cropper库未加载");
+                        elements.loadingOverlay.style.display = 'none';
+                    }
+                    
+                    // 设置图片源
+                    
+                    // 显示裁剪区域
+                    elements.cropperContainer.style.display = 'block';
+                    elements.uploadArea.style.display = 'none';
+                    
+                    // 初始化Cropper
+                    cropper = new Cropper(elements.cropArea, {
+                        aspectRatio: 1/1,
+                        viewMode: 1,
+                        autoCropArea: 1,
+                        background: false,
+                        cropBoxResizable: false,
+                        ready: function() {
+                            elements.uploadBtn.disabled = false;
+			    console.info("ready");
+                        }
+                    });
+
+		    cropper.setCropBoxData({width:60, height:60});
+                };
+            }
+            
+            // 取消注释下面一行以启用测试图片加载功能
+            // setTimeout(testImageLoad, 1000);
+        });
+    </script>
+</body>
+</html>
